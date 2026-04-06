@@ -1,0 +1,37 @@
+{
+  "name": "@limb/pi-quota-usage",
+  "version": "0.1.0",
+  "description": "Pi extension that shows Codex and Copilot quota usage above the footer.",
+  "keywords": ["pi-package", "pi-extension", "codex", "copilot", "quota", "usage"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Limb/pi-quota-usage.git"
+  },
+  "homepage": "https://github.com/Limb/pi-quota-usage#readme",
+  "bugs": {
+    "url": "https://github.com/Limb/pi-quota-usage/issues"
+  },
+  "files": [
+    "extensions",
+    "README.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "pi": {
+    "extensions": ["./extensions/index.ts"]
+  },
+  "peerDependencies": {
+    "@mariozechner/pi-ai": "*",
+    "@mariozechner/pi-agent-core": "*",
+    "@mariozechner/pi-coding-agent": "*",
+    "@mariozechner/pi-tui": "*",
+    "@sinclair/typebox": "*"
+  }
+}
