@@ -545,57 +545,58 @@ export default function quotaUsageExtension(pi: ExtensionAPI): void {
 
   const refresh = async (manual = false): Promise<void> => {
     const ctx = ctxRef;
-    if (!ctx || !state || refreshInFlight) return;
+    const s = state;
+    if (!ctx || !s || refreshInFlight) return;
 
     refreshInFlight = true;
-    const previousRefreshSeconds = state.settings.refreshSeconds;
-    state.settings = loadSettings(ctx.cwd);
-    if (state.settings.refreshSeconds !== previousRefreshSeconds) {
-      restartPolling();
-    }
-
-    if (!state.settings.showCodex) {
-      state.codex = { status: "unavailable", stale: false };
-    } else if (!state.codex.data && state.codex.status !== "loading") {
-      state.codex = { status: "loading", stale: false };
-    }
-
-    if (!state.settings.showCopilot) {
-      state.copilot = { status: "unavailable", stale: false };
-    } else if (!state.copilot.data && state.copilot.status !== "loading") {
-      state.copilot = { status: "loading", stale: false };
-    }
-
-    requestRender?.();
-
     try {
+      const previousRefreshSeconds = s.settings.refreshSeconds;
+      s.settings = loadSettings(ctx.cwd);
+      if (s.settings.refreshSeconds !== previousRefreshSeconds) {
+        restartPolling();
+      }
+
+      if (!s.settings.showCodex) {
+        s.codex = { status: "unavailable", stale: false };
+      } else if (!s.codex.data && s.codex.status !== "loading") {
+        s.codex = { status: "loading", stale: false };
+      }
+
+      if (!s.settings.showCopilot) {
+        s.copilot = { status: "unavailable", stale: false };
+      } else if (!s.copilot.data && s.copilot.status !== "loading") {
+        s.copilot = { status: "loading", stale: false };
+      }
+
+      requestRender?.();
+
       let hadIssues = false;
       const [codexResult, copilotResult] = await Promise.allSettled([
-        state.settings.showCodex ? fetchCodexUsage(ctx) : Promise.resolve(undefined),
-        state.settings.showCopilot ? fetchCopilotUsage(ctx) : Promise.resolve(undefined),
+        s.settings.showCodex ? fetchCodexUsage(ctx) : Promise.resolve(undefined),
+        s.settings.showCopilot ? fetchCopilotUsage(ctx) : Promise.resolve(undefined),
       ]);
 
-      if (state.settings.showCodex) {
+      if (s.settings.showCodex) {
         if (codexResult.status === "fulfilled") {
           if (!codexResult.value) hadIssues = true;
-          state.codex = updateProviderState(state.codex, codexResult.value ? { data: codexResult.value } : { unavailable: true, error: "Codex auth unavailable" });
+          s.codex = updateProviderState(s.codex, codexResult.value ? { data: codexResult.value } : { unavailable: true, error: "Codex auth unavailable" });
         } else {
           hadIssues = true;
-          state.codex = updateProviderState(state.codex, { error: codexResult.reason instanceof Error ? codexResult.reason.message : String(codexResult.reason) });
+          s.codex = updateProviderState(s.codex, { error: codexResult.reason instanceof Error ? codexResult.reason.message : String(codexResult.reason) });
         }
       }
 
-      if (state.settings.showCopilot) {
+      if (s.settings.showCopilot) {
         if (copilotResult.status === "fulfilled") {
           if (!copilotResult.value) hadIssues = true;
-          state.copilot = updateProviderState(state.copilot, copilotResult.value ? { data: copilotResult.value } : { unavailable: true, error: "Copilot auth unavailable" });
+          s.copilot = updateProviderState(s.copilot, copilotResult.value ? { data: copilotResult.value } : { unavailable: true, error: "Copilot auth unavailable" });
         } else {
           hadIssues = true;
-          state.copilot = updateProviderState(state.copilot, { error: copilotResult.reason instanceof Error ? copilotResult.reason.message : String(copilotResult.reason) });
+          s.copilot = updateProviderState(s.copilot, { error: copilotResult.reason instanceof Error ? copilotResult.reason.message : String(copilotResult.reason) });
         }
       }
 
-      state.initialized = true;
+      s.initialized = true;
       requestRender?.();
 
       if (manual) {
